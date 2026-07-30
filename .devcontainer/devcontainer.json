@@ -1,0 +1,51 @@
+{
+  "name": "ajou_omics",
+
+  // Swap this for your project's real toolchain image when the analysis stack settles.
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+
+  "features": {
+    // Node first: the claude-code feature needs it and can fail to bootstrap it alone.
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  "remoteUser": "vscode",
+
+  // Keep credentials, settings and session history across container rebuilds.
+  // CLAUDE_CONFIG_DIR must match the mount target, otherwise ~/.claude.json
+  // (which holds the OAuth account) lands outside the volume and you re-login.
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+
+  // No remoteEnv passthrough for credentials on purpose. Codespaces injects its
+  // secrets into the container environment already, and a "${localEnv:...}" entry
+  // for an unset secret would define the variable as an empty string, which
+  // Claude Code treats as a present-but-invalid credential.
+
+  // OAuth loopback callback port. Forwarding it lets browser sign-in complete
+  // in VS Code Desktop; in the browser client use the paste-the-code fallback.
+  "forwardPorts": [54545],
+  "portsAttributes": {
+    "54545": {
+      "label": "claude-oauth-callback",
+      "onAutoForward": "silent"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "ms-python.python",
+        "ms-toolsai.jupyter"
+      ]
+    }
+  },
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}
